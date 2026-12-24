@@ -25,14 +25,14 @@ describe('Dockerfile', () => {
     (line) => line !== '' && !line.startsWith('#')
   );
 
-  it('has exactly two stages, both node:26.13.0-alpine pinned to one digest (D-08, IN-03)', () => {
+  it('has exactly two stages, both node:26.15.1-alpine pinned to one digest (D-08, IN-03)', () => {
     const from = instructions.filter((line) => line.startsWith('FROM '));
     expect(from).toHaveLength(2);
     const digests: string[] = [];
     const stages: string[] = [];
     for (const line of from) {
       const match =
-        /^FROM node:26.13.0-alpine@(sha256:[0-9a-f]{64}) AS (build|runtime)$/.exec(
+        /^FROM node:26.15.1-alpine@(sha256:[0-9a-f]{64}) AS (build|runtime)$/.exec(
           line
         );
       expect(match).not.toBeNull();
@@ -246,7 +246,7 @@ describe('.github/workflows/ci.yml', () => {
     expect(workflow).toMatch(/^permissions:\n {2}contents: read$/m);
     expect(workflow).toContain('node-version-file: .nvmrc');
     expect(workflow).toContain('fetch-depth: 0');
-    expect(read('.nvmrc').trim()).toBe('26.13.0');
+    expect(read('.nvmrc').trim()).toBe('26.15.1');
   });
 
   it('uses only first-party actions (T-1-28)', () => {
