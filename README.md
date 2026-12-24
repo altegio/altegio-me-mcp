@@ -24,8 +24,8 @@ OAuth/sign-in and monitoring. Direct production requests require the proxy signa
 and an authorized partner or client identity. The backend does not issue user tokens.
 
 Licensed under [MIT](LICENSE), copyright (c) 2026 Altegio.
-Repository visibility and npm publication remain unchanged and require separate
-approval; see [publication decisions](docs/open-source-readiness.md).
+The source repository is public. The npm package remains unpublished and
+`private: true`; see [publication status](docs/open-source-readiness.md).
 
 ## Product scope
 
@@ -348,7 +348,7 @@ values) when one is missing or invalid.
 | `EDGE_POOL_BURST` | Token-bucket size for the shared-egress pool. Above the request gate's capacity on purpose: under saturation the gate's in-band "busy, retry in N s" answer is friendlier to the model than an HTTP 429 | `200` | no |
 | `EDGE_POOL_REFILL_PER_SEC` | Token-bucket refill for the shared-egress pool, in requests per second | `20` | no |
 | `GATE_MAX_QUEUE_PER_KEY` | Most upstream calls one non-pool client may have waiting in the request gate; the shared pool is not capped per client | `8` | no |
-| `MARKETPLACE_APPLICATION_ID` | Id of this server's Integrations Hub application (2642 in production). Set, a client books and moves from the chat only at businesses where it is active; unset, at every business with online booking. Keep it unset until Altegio has switched the application on for the Altegio.me locations | none | no |
+| `MARKETPLACE_APPLICATION_ID` | Id of this server's Integrations Hub application (2642 in production). Set, a client books and moves from the chat only at businesses where it is active; unset, at every business with online booking. Set in production since Altegio switched the application on for every Altegio.me location (2026-11) | none | no |
 
 `ALTEGIO_API_TOKEN` has the same name and the same rule (any non-empty string) as in Altegio.Pro
 MCP. [`.env.example`](.env.example) carries the placeholder `your_partner_token_here`, so a copied
@@ -439,7 +439,10 @@ client, a cancelled one included). Each tool takes two calls with the same argum
   business requires beyond the client's profile (for example `email`), so the assistant can tell
   the client exactly what is missing; the names are third-party data. For the e-mail the assistant
   asks the client and books again with `me_book`'s optional `email` argument
-  ([ADR 0007](docs/decisions/0007-email-in-chat-when-required.md)). The booking form's own custom
+  ([ADR 0007](docs/decisions/0007-email-in-chat-when-required.md)). A profile without an e-mail is
+  sent with the `email` key empty, as the booking widget does, because the create route refuses a
+  body without the key at any business (SUP-506,
+  [ADR 0009](docs/decisions/0009-email-key-always-sent.md)). The booking form's own custom
   fields are enforced at the preview ([ADR 0008](docs/decisions/0008-booking-form-custom-fields.md)):
   a form with required questions this call did not answer returns `required_field` with
   `form_fields` (code, title, type, required, allowed values), the assistant asks the client and
@@ -610,15 +613,18 @@ CI.
 
 ## CI and branch rules
 
-Workflow `CI` (`.github/workflows/ci.yml`) runs on pull requests to `main` and on pushes to
-`main`. It has a single job named `test` on Node 26 and also verifies Node 24, with these steps in order: checkout,
-install, conventional commits (pull requests only), lint, format check, typecheck, unit tests,
-build, Docker build, container smoke test, dependency audit (`npm audit --audit-level=high`).
+Workflow `CI` (`.github/workflows/ci.yml`) runs on pull requests to `main` and on
+pushes to `main`. Its `test` job validates Node 26 and Node 24, lint, formatting,
+source and browser types, tests, inventory, installed packages, containers and
+release ordering. Production dependencies must have no advisories; the full audit
+fails at moderate severity. CodeQL runs separately as `analyze`.
 
-Ruleset `default-branch-ci-gate` protects `main`: changes only through pull requests, required
-status check `test`, no force-push, no deletion. Organization admins keep a bypass for
-emergencies; nobody else has one. The ruleset body is in
-[`.github/rulesets/main-ci-gate.json`](.github/rulesets/main-ci-gate.json).
+Ruleset `default-branch-ci-gate` requires pull requests, resolved review threads,
+an up-to-date branch and successful `test` and `analyze` checks. It blocks force
+pushes and deletion with no administrator bypass. Only merge commits are allowed.
+Independent exact-head review remains required; GitHub approval counts stay at
+zero. See [repository settings](.github/REPOSITORY_SETTINGS.md) and the
+[applied ruleset](.github/rulesets/main-ci-gate.json).
 
 Commits follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`,
 `ci:`, `build:`). A husky `commit-msg` hook checks them locally and CI checks every commit and
@@ -626,13 +632,13 @@ the pull request title.
 
 ## Deploy
 
-Status: live. First deployed by the trigger on 2026-10-05 (revision `altegio-me-mcp-00002-kih`,
-commit c73ecb7, version 0.2.0); the revision serving now is `altegio-me-mcp-b32ak5r5qmvb57g246qju3odyua`
-(commit 4c781e6, also version 0.2.0, deployed 2026-10-05). The service is published at
-`https://mcp.alteg.io/me` through the platform proxy's anonymous lane (altegio-mcp-platform #250,
-deployed 2026-10-05) and reaches Cloud Run over https on its `run.app` address, which answers
-`/health` and refuses an unsigned `/mcp` with 401. claude.ai completed the known-business flow
-through the public address on 2026-10-06 ([`docs/research/claude-connector-run.md`](docs/research/claude-connector-run.md#connector-run-results)).
+Status: live.
+
+The maintained service is published at `https://mcp.alteg.io/me` through the
+platform proxy's anonymous lane. The proxy reaches Cloud Run over HTTPS; the
+backend answers `/health` and refuses unsigned `/mcp` requests with 401. The
+serving revision is operational state, not a fixed README value: verify it through
+`/health` and the ordered release record before assessing a deployment.
 Every revision comes from the trigger on `main`; the serving commit is reported by `/health`. What
 ran live, with dates and revisions, is in the deployment record in
 [`docs/runbooks/gcp-hosting.md`](docs/runbooks/gcp-hosting.md); the operational contract is
