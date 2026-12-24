@@ -6,7 +6,7 @@ businesses and a signed-in client managing their own bookings. Maintainer:
 
 ## Development
 
-Use Node 26.13.0 and npm 12.2.2; Node 24.22.2 is also tested.
+Use Node 26.15.1 and npm 12.2.2; Node 24.22.2 is also tested.
 
 ```sh
 npm ci
