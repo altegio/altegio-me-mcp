@@ -481,7 +481,7 @@ cannot send a partner token and connect through the platform's sign-in once it s
 
 ## Local run
 
-Requires Node 26.13.0 (LTS, pinned in `.nvmrc`) or Node 24.22.2, and npm 12.2.2.
+Requires Node 26.15.1 (LTS, pinned in `.nvmrc`) or Node 24.22.2, and npm 12.2.2.
 With nvm run `nvm use`; install npm with `npm install --global npm@12.2.2`.
 
 ```bash
@@ -604,7 +604,7 @@ docker run --rm -p 8080:8080 \
   altegio-me-mcp
 ```
 
-The image is `node:26.13.0-alpine`, built in two stages, installs production dependencies only and
+The image is `node:26.15.1-alpine`, built in two stages, installs production dependencies only and
 runs as the non-root `node` user. `scripts/smoke.sh IMAGE` starts the image with a canary token
 and a proxy key file copied into the container, signs its requests the way the platform proxy does,
 and checks `/health`, the signed `/mcp` path, the refusal of an unsigned request, the logs (no token,
