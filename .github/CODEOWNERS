@@ -1,3 +1,11 @@
 # Verified repository administrators on 2026-11-05.
 # Independent review remains required; GitHub approval counts stay at zero.
 * @kondamih @petroff
+
+# Dependency and workflow files. Dependabot updates them every week.
+/package.json @kondamih
+/package-lock.json @kondamih
+/scripts/browser-check/package.json @kondamih
+/scripts/browser-check/package-lock.json @kondamih
+/Dockerfile @kondamih
+/.github/workflows/ @kondamih
