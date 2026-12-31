@@ -481,7 +481,7 @@ cannot send a partner token and connect through the platform's sign-in once it s
 
 ## Local run
 
-Requires Node 26.15.1 (LTS, pinned in `.nvmrc`) or Node 24.22.2, and npm 12.2.2.
+Requires Node 26 (LTS, `.nvmrc`; the Dockerfile pins the exact release) or Node 24.22.2, and npm 12.2.2.
 With nvm run `nvm use`; install npm with `npm install --global npm@12.2.2`.
 
 ```bash
